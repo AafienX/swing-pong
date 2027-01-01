@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Swing Pong</title>
+<meta name="claude:search" content="Swing Pong is a phone ping pong game where you swing or tap to return the ball and build the longest rally. It ends with a score you can challenge friends to beat.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0b1020;color:#fff;font:16px system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(11,16,32,.9)}
+h1{font-size:44px;font-weight:900}
+p{color:#b9c2e0;max-width:320px}
+button{font:700 18px system-ui;border:0;border-radius:99px;padding:15px 26px;width:100%;max-width:300px;background:#c8ff3d;color:#0b1020}
+button.alt{background:#222c4d;color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1 id="head">SWING PONG</h1>
+  <p id="sub">Your phone is the paddle. Hit when the ball reaches the ring.</p>
+  <button id="swing">Swing mode 🏓</button>
+  <button id="tap" class="alt">Tap mode 👆</button>
+  <button id="share" hidden>Challenge a friend 🔥</button>
+  <p id="note">Swing mode: grip the phone tight, clear some space, small wrist flicks are enough.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+let W,H,mode='tap',state='menu',rally=0,t=0,dur=1600,from=0,to=0,last=0,msg='',msgT=0,ac,sensed=false,cool=0,best=0;
+try{best=+localStorage.getItem('swingpong')||0}catch(e){}
+const target=+(new URLSearchParams(location.search).get('beat'))||0;
+if(target)$('sub').textContent='Your friend survived '+target+' hits. Beat them.';
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function beep(f,len=.07){try{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='square';v.gain.setValueAtTime(.15,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+len);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+len)}catch(e){}}
+function onMotion(e){const a=e.acceleration;if(!a||a.x==null)return;sensed=true;if(mode==='swing'&&Math.hypot(a.x,a.y,a.z)>13)hit()}
+async function start(m){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  mode=m;
+  if(m==='swing'){
+    let ok=!!window.DeviceMotionEvent;
+    if(ok&&DeviceMotionEvent.requestPermission){try{ok=await DeviceMotionEvent.requestPermission()==='granted'}catch(e){ok=false}}
+    if(ok){sensed=false;addEventListener('devicemotion',onMotion);await new Promise(r=>setTimeout(r,500))}
+    if(!ok||!sensed){mode='tap';$('note').textContent='Motion sensor is blocked or missing here. Use Tap mode.';return}
+  }
+  $('ui').hidden=true;state='count';rally=0;dur=1600;to=0;msg='Get ready';msgT=900;
+  setTimeout(()=>{state='play';serve()},900);
+}
+function serve(){t=0;from=to;to=Math.random()*1.4-.7;beep(330)}
+function hit(){
+  const now=performance.now();if(state!=='play'||now<cool)return;cool=now+300;
+  const p=t/dur;
+  if(p<.6){msg='Too early!';msgT=400;return}
+  rally++;beep(660+Math.min(rally,30)*15);if(navigator.vibrate)navigator.vibrate(30);
+  msg=Math.abs(p-.9)<.06?'PERFECT':['Nice','Oho!','Shot!','Arre wah'][rally%4];msgT=500;
+  dur=Math.max(650,1600-rally*38);serve();
+}
+function end(){
+  state='over';beep(140,.4);removeEventListener('devicemotion',onMotion);
+  if(rally>best){best=rally;try{localStorage.setItem('swingpong',best)}catch(e){}}
+  $('head').textContent=rally+(rally===1?' HIT':' HITS');
+  $('sub').textContent=(rally<3?'My nani plays better than this.':rally<8?'Warm-up, right? Right?':rally<15?'Not bad. Colony-level champion.':rally<25?'Okay, show-off.':'Olympics is calling.')+(target?(rally>target?' You beat your friend!':' Friend\'s '+target+' still stands.'):' Best: '+best);
+  $('swing').textContent='Again, swing 🏓';$('tap').textContent='Again, tap 👆';$('note').textContent='';
+  $('share').hidden=false;setTimeout(()=>$('ui').hidden=false,350);
+}
+$('swing').onclick=()=>start('swing');$('tap').onclick=()=>start('tap');
+$('share').onclick=async()=>{
+  const url=window.top===window&&location.protocol.startsWith('http')?location.origin+location.pathname+'?beat='+rally:'';
+  const text='I survived a '+rally+'-hit rally in Swing Pong 🏓 Tera score kya hai? '+url;
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);$('note').textContent='Copied. Paste it in your group.'}catch(e){$('note').textContent=text}
+};
+cv.addEventListener('pointerdown',()=>{if(mode==='tap')hit()});
+addEventListener('keydown',e=>{if(e.code==='Space')hit()});
+function draw(now){
+  const dt=Math.min(50,now-last);last=now;
+  if(state==='play'){t+=dt;if(t/dur>1.12)end()}
+  g.fillStyle='#0b1020';g.fillRect(0,0,W,H);
+  const top=H*.24,bot=H*.82,tw=W*.22,bw=W*.48;
+  g.fillStyle='#14603f';g.beginPath();g.moveTo(W/2-tw,top);g.lineTo(W/2+tw,top);g.lineTo(W/2+bw,bot);g.lineTo(W/2-bw,bot);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+  g.beginPath();g.moveTo(W/2,top);g.lineTo(W/2,bot);g.moveTo(W/2-(tw+bw)/2,(top+bot)/2);g.lineTo(W/2+(tw+bw)/2,(top+bot)/2);g.stroke();
+  if(state==='play'){
+    const p=t/dur,x=W/2+(from+(to-from)*p)*(tw+(bw-tw)*p),y=top+(bot-top)*p-Math.abs(Math.sin(p*Math.PI*1.5))*H*.13*(1-p*.4),r=7+p*17;
+    g.strokeStyle=p>.6?'#c8ff3d':'#ffffff55';g.lineWidth=p>.6?6:3;
+    g.beginPath();g.arc(W/2+to*bw*.95,bot-H*.08,38,0,7);g.stroke();
+    g.fillStyle='#ffb020';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  }
+  g.fillStyle='#fff';g.textAlign='center';g.font='900 64px system-ui';g.fillText(rally,W/2,H*.13);
+  if(msgT>0){msgT-=dt;g.font='800 26px system-ui';g.fillStyle='#c8ff3d';g.fillText(msg,W/2,H*.19)}
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
