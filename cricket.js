@@ -199,7 +199,7 @@ function tv() {
     if (ball.edge) { az = Math.PI + rand(.6); el = .12 + Math.random() * .3; v = 17 + Math.random() * 6; }
     else {
       az = clamp(Math.atan2(vx, Math.max(.35, -sw.v[2])) + (early ? 1 : -1) * lean * Math.min(.6, Math.abs(sw.err) / 330) + rand(.08), -1.9, 1.9);
-      const pow = clamp((sw.p - 6) / 11, 0, 1); el = clamp(.1 + sw.v[1] * .85 + Math.max(0, pow - .6) * .6 + (1 - q) * .35, .04, .85); v = lerp(13, 37, pow) * q;
+      const pow = clamp((sw.p - 6.5) / 14, 0, 1), loft = sw.v[1]; el = clamp((loft < .08 ? .03 + Math.random() * .04 : .14 + loft * .7) + (1 - q) * .45 * Math.random(), .03, .85); v = lerp(13, 34, pow) * (q === 1 ? 1 : q + rand(.05));
     }
     ball.v = V(Math.sin(az) * Math.cos(el) * v, Math.sin(el) * v, -Math.cos(az) * Math.cos(el) * v); leather.position.z = Math.min(p.z, HIT_Z);
     pop(ball.edge ? 'EDGE!' : q === 1 ? 'PERFECT!' : sw.err < 0 ? 'EARLY' : 'LATE');
@@ -243,8 +243,8 @@ function tv() {
       if (i < 2 && t > .25 && far > .3) { const k = Math.min(1, 6.3 * s / far); m.position.x += (ax - m.position.x) * k; m.position.z += (az - m.position.z) * k; m.lookAt(ax, 0, az); stride(m, Math.sin(g / 60) * .9); }
       if (state !== 'field' || near > 1.35 || p.y > 2.5 || t < .2 || m.tried === hitG) return;
       const pace = Math.hypot(v.x, v.z); m.tried = hitG;
-      if (!ball.bounced) { if (Math.random() < (pace > 27 ? .3 : .85)) { v.set(0, 0, 0); ball.v = null; caughtBy = m; p.set(m.position.x, 1.3, m.position.z); return out('CAUGHT'); } pop('DROPPED!'); v.multiplyScalar(.35); ball.bounced = true; }
-      else if (pace > 24 && Math.random() < .55) v.multiplyScalar(.8);
+      if (!ball.bounced) { if (Math.random() < (m === bowler ? .2 : pace > 25 ? .35 : .85)) { v.set(0, 0, 0); ball.v = null; caughtBy = m; p.set(m.position.x, 1.3, m.position.z); return out('CAUGHT'); } pop('DROPPED!'); v.multiplyScalar(m === bowler ? .8 : .35); ball.bounced = true; }
+      else if (Math.random() < (m === bowler ? .75 : pace > 20 ? .5 : .05)) v.multiplyScalar(.85);
       else { ball.v = null; p.y = .5; score(clamp(Math.floor((t + Math.hypot(p.x, p.z + 8) / 30) / 2.15), 0, 3)); }
     });
     if (state === 'field' && t > 9) score(3);
