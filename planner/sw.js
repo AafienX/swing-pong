@@ -1,0 +1,6 @@
+/* works offline; the page itself is fetched fresh when there is a connection */
+const V='planner-97a354ecd9', FILES=["./", "print.js", "store.js", "fonts/fonts.css", "manifest.webmanifest", "icons/192.png", "icons/512.png", "fonts/caveat-latin-400-normal.woff2", "fonts/covered-by-your-grace-latin-400-normal.woff2", "fonts/homemade-apple-latin-400-normal.woff2", "fonts/instrument-sans-latin-wght-normal.woff2", "fonts/kalam-devanagari-400-normal.woff2", "fonts/kalam-latin-400-normal.woff2", "fonts/newsreader-latin-wght-normal.woff2", "fonts/nothing-you-could-do-latin-400-normal.woff2", "fonts/reenie-beanie-latin-400-normal.woff2", "fonts/special-elite-latin-400-normal.woff2"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('planner-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  if(r.mode==='navigate')e.respondWith(fetch(r).catch(()=>caches.match('./')));else e.respondWith(caches.match(r).then(h=>h||fetch(r)))});
