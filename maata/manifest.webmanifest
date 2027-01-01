@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Maata Telugu",
+  "short_name": "Maata",
+  "description": "Learn spoken Telugu in 16 chapters, with a word bank and random quizzes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c2105a",
+  "theme_color": "#c2105a",
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Quiz", "url": "./#quiz", "icons": [{ "src": "icons/192.png", "sizes": "192x192" }] },
+    { "name": "My words", "url": "./#words", "icons": [{ "src": "icons/192.png", "sizes": "192x192" }] },
+    { "name": "Chapters", "url": "./#chapters", "icons": [{ "src": "icons/192.png", "sizes": "192x192" }] }
+  ]
+}
