@@ -1,7 +1,7 @@
 // Phone <-> TV link. Sends over every route that works (direct + two public relays); duplicates are dropped.
 (() => {
 const Direct = window.Peer;
-const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://public:public@public.cloud.shiftr.io'];
 const rnd = () => Math.random().toString(36).slice(2, 10);
 const now = () => performance.now();
 function events(o) {
@@ -64,7 +64,7 @@ window.Peer = class {
       if (now() - this.heard > 15000) { this.conn = null; c.open = false; c.emit('close'); return; }
       this.out({ k: 'ping', s: now() });
     } else if (!c.open) {
-      if (now() - this.began > 20000) { this.stop(); this.emit('error'); return; }
+      if (now() - this.began > 20000) { const n = this.clients.filter(c => c.connected).length; this.stop(); this.emit('error'); const e = document.getElementById('ps'); if (e) e.textContent += ' (Relays reached: ' + n + ' of ' + RELAYS.length + ')'; return; }
       this.out({ k: 'hi' });
     } else if (now() - this.heard > 15000) { this.stop(); c.open = false; c.emit('close'); }
   }
