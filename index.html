@@ -45,7 +45,7 @@ button.alt{background:#1b2140;color:#fff}
   <button id="again" hidden>Rematch</button>
   <button id="share" class="alt" hidden>Send my score 🔥</button>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script><script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script><script src="net.js?1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -112,7 +112,7 @@ function tv(){
   let ac,noise,conn,state='lobby',a=0,b=0,rally=0,best=0,server=0,t0=0,T=1200,shake=0,lunge=0,cl=0,aim=0,locked=0;
   const S=new THREE.Scene();S.fog=new THREE.Fog(0x05060f,22,55);
   const cam=new THREE.PerspectiveCamera(48,1,.1,100);
-  const R=new THREE.WebGLRenderer({antialias:true});R.domElement.className='gl';R.shadowMap.enabled=true;R.setClearColor(0x05060f);
+  let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){R={domElement:document.createElement('canvas'),shadowMap:{},setClearColor(){},setPixelRatio(){},setSize(){},render(){}}}R.domElement.className='gl';R.shadowMap.enabled=true;R.setClearColor(0x05060f);
   document.body.prepend(R.domElement);
   const size=()=>{R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1.2?70:48;cam.updateProjectionMatrix()};
   addEventListener('resize',size);size();
@@ -167,7 +167,7 @@ function tv(){
   const thock=p=>{tone(620+p*300,180,.11,.5,'triangle');hiss(2600,.06,.6)};
   const cheer=big=>hiss(900,big?2.2:1.2,big?.5:.25,.3);
   function pop(s){const e=$('pop');e.textContent=s;e.className='';void e.offsetWidth;e.className='go'}
-  const send=o=>conn&&conn.open&&conn.send(o);
+  const send=o=>conn&&conn.open&&conn.send(o),lag=()=>Math.min(400,conn&&conn.lat||0);
   function hud(){$('a').textContent=a;$('b').textContent=b;$('rl').textContent='RALLY '+rally}
   const V=(x,y,z)=>new THREE.Vector3(x,y,z);
   let from=V(0,1,7),mid=V(0,.22,-3),to=V(0,1,-7),bounced=false;
@@ -195,7 +195,7 @@ function tv(){
     const now=performance.now();lunge=1;aim=ax;hiss(1200,.18,.18,.05);
     if(state==='serve'){rally=0;thock(p);burst(ball.position,0x22e4ff,14,.18);launch(-1,ax*3.2,1300-p*350);return}
     if(state!=='toMe'||now<locked)return;
-    const err=now-t0-T;
+    const err=now-t0-T-lag();
     if(err<-300){locked=now+250;pop('TOO EARLY');return}
     if(err>260)return;
     const q=1-Math.abs(err)/300,smash=p>.55&&q>.55;
@@ -236,7 +236,7 @@ function tv(){
       if(state==='toCpu'&&u>=1){
         if(cpu.userData.miss)point(true);
         else{thock(.4);burst(ball.position,0xff3da6,14,.18);launch(1,Math.random()*6-3,Math.max(680,1350-rally*30))}
-      }else if(state==='toMe'&&now-t0-T>260)point(false);
+      }else if(state==='toMe'&&now-t0-T>260+lag())point(false);
     }
     const left=(t0+T-now)/700;ring.visible=state==='toMe'&&left<1;
     if(ring.visible){ring.position.set(to.x,to.y,7);ring.scale.setScalar(.45+Math.max(0,left)*2);ring.material.color.set(left<.3?0x5dff8f:0xffffff)}
