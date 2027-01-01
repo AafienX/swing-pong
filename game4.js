@@ -405,5 +405,5 @@ function tv() {
     R.render(S, cam);
   })();
 }
-room ? phone() : tv();
+if (location.search.includes('cricket')) window.SwingKit = { Link, $, clamp, now, room }; else room ? phone() : tv();
 })();
