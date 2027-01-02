@@ -2,7 +2,7 @@
 import hashlib,json,re,pathlib
 R=pathlib.Path(__file__).parent
 fonts=sorted(p.relative_to(R).as_posix() for p in (R/'fonts').iterdir())
-code=['store.js','print.js','app.js','diary.js','money.js','start.js','app.css','money.css']
+code=['store.js','print.js','app.js','diary.js','money.js','savings.js','start.js','app.css','money.css']
 rest=['manifest.webmanifest','icons/roz-192.png','icons/roz-512.png']+fonts
 h=lambda b:hashlib.sha256(b).hexdigest()[:10]
 page=(R/'index.html').read_text()

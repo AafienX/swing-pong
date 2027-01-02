@@ -13,8 +13,8 @@ const word=n=>['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nin
 
 /* state: one document per item */
 let S=new Map(), ready=false, db=null, assets=null, pen=null, dirty=false, just='', lastSig='';
-const GR=[['today','Today',['today']],['plan','Plan',['week','month','season']],['money','Money',['money','history','budget','trends']],['journal','Journal',['diary','mood','letter']]];
-const LB={week:'Week',month:'Month',season:'Season',money:'Overview',history:'History',budget:'Budget',trends:'Trends',diary:'Diary',mood:'Mood',letter:'Letter'};
+const GR=[['today','Today',['today']],['plan','Plan',['week','month','season']],['money','Money',['money','history','budget','savings','trends']],['journal','Journal',['diary','mood','letter']]];
+const LB={week:'Week',month:'Month',season:'Season',money:'Overview',history:'History',budget:'Budget',savings:'Savings',trends:'Trends',diary:'Diary',mood:'Mood',letter:'Letter'};
 const grp=v=>GR.find(g=>g[2].includes(v)), isV=v=>!!grp(v)||v==='settings';
 const U={v:isV(location.hash.slice(1))?location.hash.slice(1):'today',d:today(),m:today().slice(0,7),wk:'',open:'',hour:-1,draw:false,c:'#ff3b2b',timer:ls.get('timer')}, draft={};
 const all=(k,f=()=>true)=>[...S].filter(([,o])=>o.k===k&&f(o)).map(([id,o])=>({id,...o})).sort((a,b)=>(a.o||0)-(b.o||0));

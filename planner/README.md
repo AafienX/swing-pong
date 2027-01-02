@@ -8,6 +8,7 @@ Everything you enter stays in your own browser (IndexedDB). Nothing is uploaded.
 - `app.js` Today, Month, Season, Mood, Letter and shared helpers
 - `diary.js` the diary pages
 - `money.js` Money, Week, quick capture, repeating tasks, Settings
+- `savings.js` Savings: FDs, deposits and investments over time, calculators, and sending the plan to Budget
 - `print.js` the landscape drawn for each day
 - `store.js` storage, backups, automatic copies, updates
 
