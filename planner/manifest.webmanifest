@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Fienx planner",
- "short_name": "Planner",
+ "name": "Roz",
+ "short_name": "Roz",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -9,20 +9,39 @@
  "theme_color": "#0c0c0d",
  "icons": [
   {
-   "src": "icons/192.png",
+   "src": "icons/roz-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "icons/512.png",
+   "src": "icons/roz-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/roz-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "icons/512.png",
+   "src": "icons/roz-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "description": "An everyday planner, diary, mood and money book.",
+ "shortcuts": [
+  {
+   "name": "Add spending",
+   "url": "./#money"
+  },
+  {
+   "name": "Diary",
+   "url": "./#diary"
   }
  ]
 }
