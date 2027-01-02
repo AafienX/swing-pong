@@ -1,0 +1,5 @@
+planner-backup*.json
+.DS_Store
+roz-backup-*.json
+roz-money-*.csv
+__pycache__/
