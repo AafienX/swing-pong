@@ -39,3 +39,4 @@ select{font:inherit;color:inherit;background:var(--bg);border:0;border-bottom:1p
 @media(max-width:640px){#tabs{position:static;padding:max(6px,env(safe-area-inset-top)) 18px 0;gap:20px}#tabs.over button{color:var(--dim)}#tabs.over [aria-current]{color:var(--ink);background-image:linear-gradient(var(--ink),var(--ink))}.letter .print .cap{top:0}
 .mo{padding-top:20px}.page>.mh:first-child{padding-top:20px}.mo>.mh:first-child{padding-top:0}#nav{padding-left:26px;padding-right:26px}.head{padding-top:14px}.hm{grid-template-columns:minmax(0,1fr) repeat(7,30px) auto;gap:0 2px}.hm>small:nth-child(9n){font-size:13px;min-width:44px}.sumr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.pace svg{height:120px}}
 #toast{width:max-content}
+.fm>.solid{justify-self:start;margin:0}
